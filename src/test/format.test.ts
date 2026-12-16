@@ -3,17 +3,20 @@ import { formatCurrency, formatDate, formatMultiplier, formatNumber, formatPerce
 import { toCsv } from '@/lib/csv';
 
 describe('التنسيق', () => {
-  it('يستخدم أرقامًا لاتينية مع فواصل الآلاف', () => {
-    expect(formatNumber(1234567)).toMatch(/1.234.567/);
-    expect(formatCurrency(450)).toBe('450 ر.س');
+  it('يستخدم الأرقام العربية والدينار الكويتي', () => {
+    expect(formatNumber(1234567)).toBe('١٬٢٣٤٬٥٦٧');
+    expect(formatCurrency(450)).toBe('٤٥٠٫٠٠٠ د.ك');
+    expect(formatCurrency(33780)).toBe('٣٣٬٧٨٠ د.ك');
+    expect(formatCurrency(33780, true)).toContain('د.ك');
+    expect(formatCurrency(33780)).not.toMatch(/[0-9]|ر\.س/);
   });
   it('ينسق النسب والأشهر والتواريخ بالعربية', () => {
-    expect(formatPercent(12.34)).toContain('12.3');
+    expect(formatPercent(12.34)).toContain('١٢٫٣');
     expect(monthLabel('2026-03')).toBe('مارس');
-    expect(formatDate('2026-12-16')).toBe('16 ديسمبر 2026');
+    expect(formatDate('2026-12-16')).toBe('١٦ ديسمبر ٢٠٢٦');
   });
   it('يعزل المضاعف باتجاه LTR', () => {
-    expect(formatMultiplier(4.237)).toBe('\u20664.2×\u2069');
+    expect(formatMultiplier(4.237)).toBe('\u2066٤٫٢×\u2069');
   });
 });
 

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Plus, Sparkles } from 'lucide-react';
 import { useStore } from '@/context/store';
 import type { ContentItem, ContentStage } from '@/data/types';
 import { Badge, Card, Kpi, PageHeader } from '@/components/ui';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatNumber, formatPercent } from '@/lib/format';
 import { channelLabel, contentTypeLabel, stageLabel } from '@/lib/labels';
 
 const STAGES: ContentStage[] = ['idea', 'script', 'production', 'review', 'published'];
@@ -36,10 +36,10 @@ export default function Content() {
       <PageHeader title="إدارة المحتوى والإنتاج الإعلامي" subtitle="خط إنتاج المحتوى من الفكرة إلى النشر — فيديو، صوت، تصوير، ونصوص." />
 
       <div className="kpi-grid">
-        <Kpi label="أعمال قيد التنفيذ" value={String(items.filter((i) => i.stage !== 'published').length)} />
-        <Kpi label="بانتظار المراجعة" value={String(items.filter((i) => i.stage === 'review').length)} />
-        <Kpi label="منشور" value={String(items.filter((i) => i.stage === 'published').length)} />
-        <Kpi label="بمساعدة الذكاء الاصطناعي" value={`${aiShare}٪`} hint={overdue ? `${overdue} متأخر` : 'لا يوجد تأخير'} />
+        <Kpi label="أعمال قيد التنفيذ" value={formatNumber(items.filter((i) => i.stage !== 'published').length)} />
+        <Kpi label="بانتظار المراجعة" value={formatNumber(items.filter((i) => i.stage === 'review').length)} />
+        <Kpi label="منشور" value={formatNumber(items.filter((i) => i.stage === 'published').length)} />
+        <Kpi label="بمساعدة الذكاء الاصطناعي" value={formatPercent(aiShare, 0)} hint={overdue ? `${formatNumber(overdue)} متأخر` : 'لا يوجد تأخير'} />
       </div>
 
       <Card
@@ -60,12 +60,12 @@ export default function Content() {
               <section key={stage} className="kanban-col" aria-label={`مرحلة ${stageLabel[stage]}`}>
                 <header>
                   <h3>{stageLabel[stage]}</h3>
-                  <span className="count">{col.length}</span>
+                  <span className="count">{formatNumber(col.length)}</span>
                 </header>
                 {col.map((item) => (
                   <article key={item.id} className="kanban-card">
                     <div className="row-between">
-                      <Badge tone="gold" icon={false}>{contentTypeLabel[item.type]}</Badge>
+                      <Badge tone="brand" icon={false}>{contentTypeLabel[item.type]}</Badge>
                       {item.aiAssisted && <span className="ai-chip" title="بمساعدة الذكاء الاصطناعي"><Sparkles size={12} aria-hidden /> AI</span>}
                     </div>
                     <h4>{item.title}</h4>

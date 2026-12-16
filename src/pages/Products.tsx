@@ -35,7 +35,7 @@ export default function Products() {
       <div className="kpi-grid">
         <Kpi label="قيمة المخزون (بالتكلفة)" value={formatCurrency(inventoryValue(state.products), true)} />
         <Kpi label="عدد المنتجات" value={formatNumber(state.products.length)} hint={`${formatNumber(state.products.reduce((s, p) => s + p.stock, 0))} وحدة`} />
-        <Kpi label="نافد / منخفض" value={`${counts.out} / ${counts.low}`} hint="يتطلب إجراء" />
+        <Kpi label="تحتاج إعادة طلب" value={formatNumber(counts.out + counts.low)} hint={`${formatNumber(counts.out)} نافد · ${formatNumber(counts.low)} منخفض`} />
         <Kpi label="متوسط هامش الربح" value={formatPercent(avgMargin)} />
       </div>
 
@@ -53,11 +53,11 @@ export default function Products() {
           value={filter}
           onChange={setFilter}
           options={[
-            { value: 'all', label: `الكل (${state.products.length})` },
-            { value: 'out', label: `${stockLabel.out} (${counts.out})` },
-            { value: 'low', label: `${stockLabel.low} (${counts.low})` },
-            { value: 'ok', label: `${stockLabel.ok} (${counts.ok})` },
-            { value: 'overstock', label: `${stockLabel.overstock} (${counts.overstock})` },
+            { value: 'all', label: `الكل (${formatNumber(state.products.length)})` },
+            { value: 'out', label: `${stockLabel.out} (${formatNumber(counts.out)})` },
+            { value: 'low', label: `${stockLabel.low} (${formatNumber(counts.low)})` },
+            { value: 'ok', label: `${stockLabel.ok} (${formatNumber(counts.ok)})` },
+            { value: 'overstock', label: `${stockLabel.overstock} (${formatNumber(counts.overstock)})` },
           ]}
         />
         <div className="table-wrap">

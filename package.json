@@ -14,7 +14,6 @@
     "build:preview": "tsc -b && vite build --mode artifact --outDir dist-preview"
   },
   "dependencies": {
-    "@fontsource/el-messiri": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "lucide-react": "^1.93.0",
     "react": "^18.3.1",

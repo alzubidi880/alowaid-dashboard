@@ -40,7 +40,7 @@ describe('صفحات لوحة التحكم', () => {
   it('القائمة الجانبية تحتوي الأقسام الثمانية', () => {
     renderAt('/');
     const nav = screen.getByRole('complementary', { name: 'القائمة الرئيسية' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(8);
+    expect(within(nav).getAllByRole('link').filter((a) => a.classList.contains('nav-link'))).toHaveLength(8);
   });
 });
 
@@ -89,7 +89,7 @@ describe('التفاعلات', () => {
     renderAt('/products');
     await screen.findByRole('heading', { level: 1, name: 'إدارة المنتجات والمخزون' });
     await user.click(screen.getByRole('radio', { name: /نافد/ }));
-    await user.click(screen.getByRole('button', { name: /استلام 300/ }));
+    await user.click(screen.getByRole('button', { name: /استلام ٣٠٠/ }));
     expect(screen.getByText('لا توجد منتجات مطابقة.')).toBeInTheDocument();
   });
 

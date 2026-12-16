@@ -2,7 +2,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { competitors, marketSignals, pricePoints } from '@/data/mock';
 import { Badge, Card, Kpi, PageHeader } from '@/components/ui';
 import { ChartFrame, LegendRow, SERIES, axisProps, gridProps, tooltipProps } from '@/components/charts';
-import { formatCompact, formatCurrency, formatDate, formatPercent } from '@/lib/format';
+import { formatCompact, formatCurrency, formatDate, formatNumber, formatPercent } from '@/lib/format';
 
 const threatTone = { high: 'critical', medium: 'warning', low: 'good' } as const;
 const threatLabel = { high: 'مرتفع', medium: 'متوسط', low: 'منخفض' } as const;
@@ -24,14 +24,14 @@ export default function Market() {
       <PageHeader title="مراقبة السوق والمنافسين" subtitle="جميع المنافسين والأسعار والإشارات هنا افتراضية لأغراض العرض فقط." />
 
       <div className="kpi-grid">
-        <Kpi label="منافسون تحت الرصد" value={String(competitors.length)} hint="افتراضيون" />
+        <Kpi label="منافسون تحت الرصد" value={formatNumber(competitors.length)} hint="افتراضيون" />
         <Kpi label="متوسط مؤشر سعر المنافسين" value={formatPercent(avgIndex, 0)} hint="١٠٠٪ = سعر العويد" />
-        <Kpi label="تهديدات مرتفعة" value={String(highThreats)} />
-        <Kpi label="فرص جديدة" value={String(positives)} hint="من إشارات السوق" />
+        <Kpi label="تهديدات مرتفعة" value={formatNumber(highThreats)} />
+        <Kpi label="فرص جديدة" value={formatNumber(positives)} hint="من إشارات السوق" />
       </div>
 
       <div className="grid g-2-1">
-        <Card title="مقارنة الأسعار (ر.س)" subtitle="أسعار المنتجات الرئيسية لدى المنافسين">
+        <Card title="مقارنة الأسعار (د.ك)" subtitle="أسعار المنتجات الرئيسية لدى المنافسين">
           <ChartFrame
             caption="مقارنة أسعار العويد بالمنافسين"
             height={340}
@@ -78,8 +78,8 @@ export default function Market() {
               </div>
               <p className="muted small">{c.segment}</p>
               <dl className="dl">
-                <div><dt>مؤشر السعر</dt><dd>{c.priceIndex}٪</dd></div>
-                <div><dt>التقييم</dt><dd>{c.rating} ★</dd></div>
+                <div><dt>مؤشر السعر</dt><dd>{formatPercent(c.priceIndex, 0)}</dd></div>
+                <div><dt>التقييم</dt><dd>{formatNumber(c.rating)} ★</dd></div>
                 <div><dt>المتابعون</dt><dd>{formatCompact(c.socialFollowers)}</dd></div>
                 <div><dt>النمو الشهري</dt><dd>{formatPercent(c.followersGrowth)}</dd></div>
               </dl>

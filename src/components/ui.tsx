@@ -57,7 +57,7 @@ export function Kpi({ label, value, delta, hint, icon }: { label: string; value:
   );
 }
 
-type Tone = 'good' | 'warning' | 'serious' | 'critical' | 'neutral' | 'gold';
+type Tone = 'good' | 'warning' | 'serious' | 'critical' | 'neutral' | 'brand';
 
 const toneIcon: Record<Tone, ReactNode> = {
   good: <CircleCheck size={13} aria-hidden />,
@@ -65,7 +65,7 @@ const toneIcon: Record<Tone, ReactNode> = {
   serious: <ShieldAlert size={13} aria-hidden />,
   critical: <OctagonAlert size={13} aria-hidden />,
   neutral: <Info size={13} aria-hidden />,
-  gold: null,
+  brand: null,
 };
 
 /** شارة حالة — اللون دائمًا مصحوب بأيقونة ونص */
@@ -84,7 +84,7 @@ export function SeverityBadge({ severity }: { severity: Severity }) {
   return <Badge tone={severityTone[severity]}>{severityLabel[severity]}</Badge>;
 }
 
-export function Progress({ value, tone = 'gold', label }: { value: number; tone?: Tone; label: string }) {
+export function Progress({ value, tone = 'brand', label }: { value: number; tone?: Tone; label: string }) {
   const v = Math.max(0, Math.min(100, value));
   return (
     <div className="progress" role="progressbar" aria-label={label} aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100}>

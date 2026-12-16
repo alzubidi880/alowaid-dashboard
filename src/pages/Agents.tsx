@@ -3,7 +3,7 @@ import { Pause, Play, Zap, ShieldCheck, Megaphone, TrendingUp, Package, Radar, C
 import { nowIso, useStore } from '@/context/store';
 import type { AgentStatus } from '@/data/types';
 import { Badge, Card, Kpi, PageHeader, Progress } from '@/components/ui';
-import { formatTime } from '@/lib/format';
+import { digits, formatNumber, formatPercent, formatTime } from '@/lib/format';
 import { agentStatusLabel, autonomyLabel } from '@/lib/labels';
 
 const deptIcon = { marketing: Megaphone, sales: TrendingUp, inventory: Package, market: Radar, content: Clapperboard, reports: FileChartColumn } as const;
@@ -30,10 +30,10 @@ export default function Agents() {
       />
 
       <div className="kpi-grid">
-        <Kpi label="الوكلاء" value={String(state.agents.length)} hint={`${state.agents.filter((a) => a.status === 'running').length} يعمل الآن`} />
-        <Kpi label="مهام اليوم" value={String(total)} />
-        <Kpi label="متوسط نسبة النجاح" value={`${avgSuccess.toFixed(0)}٪`} />
-        <Kpi label="وكلاء بحاجة لتدخل" value={String(state.agents.filter((a) => a.status === 'error').length)} hint="حالة خطأ" />
+        <Kpi label="الوكلاء" value={formatNumber(state.agents.length)} hint={`${formatNumber(state.agents.filter((a) => a.status === 'running').length)} يعمل الآن`} />
+        <Kpi label="مهام اليوم" value={formatNumber(total)} />
+        <Kpi label="متوسط نسبة النجاح" value={formatPercent(avgSuccess, 0)} />
+        <Kpi label="وكلاء بحاجة لتدخل" value={formatNumber(state.agents.filter((a) => a.status === 'error').length)} hint="حالة خطأ" />
       </div>
 
       <div className="agent-grid">
@@ -54,12 +54,12 @@ export default function Agents() {
               <p>{a.currentTask}</p>
             </div>
             <dl className="dl three">
-              <div><dt>مهام اليوم</dt><dd>{a.tasksToday}</dd></div>
+              <div><dt>مهام اليوم</dt><dd>{formatNumber(a.tasksToday)}</dd></div>
               <div><dt>آخر تشغيل</dt><dd>{formatTime(a.lastRun)}</dd></div>
               <div><dt>الصلاحية</dt><dd className="small">{autonomyLabel[a.autonomy]}</dd></div>
             </dl>
             <div>
-              <div className="row-between small"><span className="muted">نسبة النجاح</span><span>{a.successRate}٪</span></div>
+              <div className="row-between small"><span className="muted">نسبة النجاح</span><span>{formatPercent(a.successRate, 0)}</span></div>
               <Progress value={a.successRate} tone={a.successRate >= 90 ? 'good' : a.successRate >= 80 ? 'warning' : 'critical'} label={`نسبة نجاح ${a.name}`} />
             </div>
             <footer className="agent-actions">
@@ -84,7 +84,7 @@ export default function Agents() {
           <ul className="log-list">
             {logs.map((l) => (
               <li key={l.id}>
-                <span className="mono muted">{l.time}</span>
+                <span className="muted small">{digits(l.time)}</span>
                 <Badge tone={levelTone[l.level]}>{levelLabel[l.level]}</Badge>
                 <div>
                   <strong className="small">{nameOf(l.agentId)}</strong>

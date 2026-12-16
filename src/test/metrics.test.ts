@@ -46,8 +46,8 @@ describe('حسابات المبيعات', () => {
     expect(pctChange(110, 100)).toBeCloseTo(10);
     expect(pctChange(90, 100)).toBeCloseTo(-10);
     const s = salesSummary(monthlySales.slice(0, 2));
-    expect(s.revenue).toBe(810000);
+    expect(s.revenue).toBe(66420);
     expect(s.orders).toBe(4515);
-    expect(s.aov).toBeCloseTo(810000 / 4515);
+    expect(s.aov).toBeCloseTo(66420 / 4515);
   });
 });

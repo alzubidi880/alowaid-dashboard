@@ -9,7 +9,7 @@ import { formatCompact, formatCurrency, formatDate, formatNumber, formatPercent,
 import { orderStatusLabel, salesChannelLabel } from '@/lib/labels';
 
 type Range = '3' | '6' | '12';
-const orderTone = { new: 'neutral', processing: 'warning', shipped: 'gold', delivered: 'good', returned: 'critical' } as const;
+const orderTone = { new: 'neutral', processing: 'warning', shipped: 'brand', delivered: 'good', returned: 'critical' } as const;
 
 export default function Sales() {
   const { state } = useStore();
@@ -39,7 +39,7 @@ export default function Sales() {
       />
 
       <div className="kpi-grid">
-        <Kpi label="الإيرادات (أشهر مكتملة)" value={formatCurrency(s.revenue, true)} delta={prevWindow.length === complete.length ? pctChange(s.revenue, salesSummary(prevWindow).revenue) : undefined} hint={`${complete.length} أشهر`} />
+        <Kpi label="الإيرادات (أشهر مكتملة)" value={formatCurrency(s.revenue, true)} delta={prevWindow.length === complete.length ? pctChange(s.revenue, salesSummary(prevWindow).revenue) : undefined} hint={`${formatNumber(complete.length)} أشهر`} />
         <Kpi label="عدد الطلبات" value={formatNumber(s.orders)} />
         <Kpi label="متوسط قيمة الطلب" value={formatCurrency(s.aov)} />
         <Kpi label="تحقيق المستهدف" value={formatPercent(s.attainment)} hint={`المستهدف ${formatCurrency(s.target, true)}`} />
@@ -49,7 +49,7 @@ export default function Sales() {
         <Card title="الإيرادات الشهرية" subtitle="العمود الأفتح: ديسمبر (شهر غير مكتمل)">
           <ChartFrame
             caption="الإيرادات الشهرية"
-            legend={<LegendRow items={[{ label: 'شهر مكتمل', color: SERIES[0] }, { label: 'الشهر الجاري', color: 'rgba(200,144,44,.4)' }]} />}
+            legend={<LegendRow items={[{ label: 'شهر مكتمل', color: SERIES[0] }, { label: 'الشهر الجاري', color: 'rgba(0,138,124,.4)' }]} />}
             table={{ columns: ['الشهر', 'الإيرادات', 'الطلبات', 'المستهدف'], rows: months.map((m) => [monthLabel(m.month), formatCurrency(m.revenue), formatNumber(m.orders), formatCurrency(m.target)]) }}
           >
             <ResponsiveContainer>
@@ -103,7 +103,7 @@ export default function Sales() {
           <ol className="rank-list">
             {topProducts.map((p, i) => (
               <li key={p.name}>
-                <span className="rank">{i + 1}</span>
+                <span className="rank">{formatNumber(i + 1)}</span>
                 <span className="grow">{p.name}</span>
                 <strong>{formatCurrency(p.revenue, true)}</strong>
               </li>

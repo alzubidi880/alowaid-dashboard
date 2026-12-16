@@ -12,12 +12,12 @@ export interface Campaign {
   name: string;
   channel: Channel;
   status: CampaignStatus;
-  budget: number; // ر.س
-  spent: number; // ر.س
+  budget: number; // د.ك
+  spent: number; // د.ك
   impressions: number;
   clicks: number;
   conversions: number;
-  revenue: number; // ر.س
+  revenue: number; // د.ك
   startDate: string; // ISO
   endDate: string; // ISO
   owner: string;

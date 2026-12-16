@@ -1,18 +1,38 @@
-// أدوات التنسيق — أرقام لاتينية مع واجهة عربية لسهولة القراءة في السياق التجاري السعودي
-const LOCALE = 'ar-SA-u-nu-latn';
+// أدوات التنسيق — الدينار الكويتي والأرقام العربية المشرقية (٠١٢٣…)
+// لتغيير نظام الأرقام إلى اللاتيني (0123) غيّر DIGITS إلى 'latn' فقط.
+export const DIGITS: 'arab' | 'latn' = 'arab';
+const LOCALE = `ar-KW-u-nu-${DIGITS}`;
+
+export const CURRENCY = 'د.ك';
 
 const nf = new Intl.NumberFormat(LOCALE);
 const compactNf = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
+const fils = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+const AR = '٠١٢٣٤٥٦٧٨٩';
+/** يحوّل الأرقام اللاتينية داخل نص (تاريخ، وقت، عدد) إلى النظام المعتمد */
+export const digits = (v: string | number): string => {
+  const s = String(v);
+  return DIGITS === 'arab' ? s.replace(/[0-9]/g, (d) => AR[Number(d)]) : s;
+};
 
 export const formatNumber = (n: number): string => nf.format(n);
 
 export const formatCompact = (n: number): string => compactNf.format(n);
 
-export const formatCurrency = (n: number, compact = false): string =>
-  `${compact ? formatCompact(n) : nf.format(Math.round(n))} ر.س`;
+/**
+ * المبالغ بالدينار الكويتي:
+ * - أقل من ١٬٠٠٠ د.ك: ثلاث خانات عشرية (الفلس) مثل ٣٧٫٠٠٠ د.ك
+ * - ١٬٠٠٠ فأكثر: عدد صحيح مثل ٣٣٬٧٨٠ د.ك
+ * - compact: مختصر مثل ٣٣٫٨ ألف د.ك
+ */
+export const formatCurrency = (n: number, compact = false): string => {
+  if (compact && Math.abs(n) >= 1000) return `${formatCompact(n)} ${CURRENCY}`;
+  return `${Math.abs(n) < 1000 ? fils.format(n) : nf.format(Math.round(n))} ${CURRENCY}`;
+};
 
-export const formatPercent = (n: number, digits = 1): string =>
-  `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(n)}٪`;
+export const formatPercent = (n: number, digitsCount = 1): string =>
+  new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: digitsCount, minimumFractionDigits: 0 }).format(n / 100);
 
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
@@ -22,13 +42,14 @@ export const monthLabel = (ym: string): string => {
   return MONTHS[m - 1] ?? ym;
 };
 
-/** "2026-12-16" → "16 ديسمبر 2026" */
+/** "2026-12-16" → "١٦ ديسمبر ٢٠٢٦" */
 export const formatDate = (iso: string): string => {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
+  return digits(`${d} ${MONTHS[m - 1]} ${y}`);
 };
 
-export const formatTime = (iso: string): string => iso.slice(11, 16);
+export const formatTime = (iso: string): string => digits(iso.slice(11, 16));
 
-/** مضاعف مثل العائد على الإنفاق "4.2×" — معزول باتجاه LTR حتى لا ينقلب داخل نص عربي */
-export const formatMultiplier = (n: number, digits = 1): string => `\u2066${n.toFixed(digits)}×\u2069`;
+/** مضاعف مثل العائد على الإنفاق "٤٫٢×" — معزول حتى لا ينقلب داخل نص عربي */
+export const formatMultiplier = (n: number, d = 1): string =>
+  `\u2066${new Intl.NumberFormat(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n)}×\u2069`;

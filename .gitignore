@@ -8,3 +8,6 @@ dist-preview
 coverage
 .DS_Store
 screenshots-tmp
+
+# أصول الهوية (الشعار والخطوط المرخّصة) — لا تُرفع للمستودع العام
+public/brand/

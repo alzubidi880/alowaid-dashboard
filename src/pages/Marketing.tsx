@@ -9,7 +9,7 @@ import { budgetUsage, campaignTotals, cpa, ctr, roas } from '@/lib/metrics';
 import { formatCompact, formatCurrency, formatMultiplier, formatNumber, formatPercent } from '@/lib/format';
 import { campaignStatusLabel, channelLabel } from '@/lib/labels';
 
-const statusTone = { active: 'good', paused: 'warning', scheduled: 'neutral', completed: 'gold' } as const;
+const statusTone = { active: 'good', paused: 'warning', scheduled: 'neutral', completed: 'brand' } as const;
 type Filter = 'all' | CampaignStatus;
 
 export default function Marketing() {
@@ -64,7 +64,7 @@ export default function Marketing() {
             <ResponsiveContainer>
               <BarChart data={byChannel} layout="vertical" margin={{ top: 4, right: 8, left: 8, bottom: 0 }} barCategoryGap={10}>
                 <CartesianGrid {...gridProps} horizontal={false} vertical />
-                <XAxis type="number" reversed {...axisProps} />
+                <XAxis type="number" reversed {...axisProps} tickFormatter={(v) => formatNumber(v)} />
                 <YAxis type="category" dataKey="name" orientation="right" {...axisProps} width={72} />
                 <Tooltip {...tooltipProps} formatter={(v: number) => [formatMultiplier(v, 2), 'العائد']} />
                 <Bar dataKey="roas" radius={[4, 0, 0, 4]} maxBarSize={22}>
@@ -75,7 +75,7 @@ export default function Marketing() {
               </BarChart>
             </ResponsiveContainer>
           </ChartFrame>
-          <p className="muted small">الأعمدة الذهبية: عائد ٣× أو أكثر. الرمادية: دون الهدف.</p>
+          <p className="muted small">الأعمدة الخضراء: عائد ٣× أو أكثر. الرمادية: دون الهدف.</p>
         </Card>
 
         <Card
@@ -120,7 +120,7 @@ export default function Marketing() {
                     <td><Badge tone={statusTone[c.status]}>{campaignStatusLabel[c.status]}</Badge></td>
                     <td style={{ minWidth: 130 }}>
                       <div className="small">{formatCompact(c.spent)} / {formatCurrency(c.budget, true)}</div>
-                      <Progress value={budgetUsage(c)} tone={budgetUsage(c) > 90 ? 'serious' : 'gold'} label={`استهلاك ميزانية ${c.name}`} />
+                      <Progress value={budgetUsage(c)} tone={budgetUsage(c) > 90 ? 'serious' : 'brand'} label={`استهلاك ميزانية ${c.name}`} />
                     </td>
                     <td className="num">{c.spent ? formatMultiplier(roas(c)) : '—'}</td>
                     <td className="num">{c.impressions ? formatPercent(ctr(c), 2) : '—'}</td>
@@ -153,7 +153,7 @@ export default function Marketing() {
 function CampaignForm({ onClose, onSave, nextId }: { onClose: () => void; onSave: (c: Campaign) => void; nextId: number }) {
   const [name, setName] = useState('');
   const [channel, setChannel] = useState<Channel>('instagram');
-  const [budget, setBudget] = useState('10000');
+  const [budget, setBudget] = useState('500');
   const [error, setError] = useState('');
 
   const submit = (e: FormEvent) => {
@@ -200,11 +200,11 @@ function CampaignForm({ onClose, onSave, nextId }: { onClose: () => void; onSave
             </select>
           </label>
           <label>
-            الميزانية (ر.س)
+            الميزانية (د.ك)
             <input inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value)} />
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <p className="muted small">تُحفظ الحملة محليًا في المتصفح فقط ولا تُرسل لأي منصة إعلانية. الحد الأدنى للميزانية: {formatNumber(1)} ر.س.</p>
+          <p className="muted small">تُحفظ الحملة محليًا في المتصفح فقط ولا تُرسل لأي منصة إعلانية. الحد الأدنى للميزانية: {formatCurrency(1)}.</p>
           <div className="form-actions">
             <button type="button" className="btn ghost" onClick={onClose}>إلغاء</button>
             <button type="submit" className="btn primary">حفظ الحملة</button>

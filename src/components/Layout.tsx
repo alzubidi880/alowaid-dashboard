@@ -3,7 +3,9 @@ import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
 import { Bell, Bot, Clapperboard, FileChartColumn, LayoutDashboard, Megaphone, Menu, Package, Radar, RotateCcw, TrendingUp, X, FlaskConical } from 'lucide-react';
 import { useStore } from '@/context/store';
 import { DEMO_LABEL } from '@/data/mock';
+import { formatNumber } from '@/lib/format';
 import { ConfirmDialog } from '@/components/ui';
+import BrandLogo from '@/components/BrandLogo';
 
 export const NAV = [
   { to: '/', label: 'نظرة عامة', icon: LayoutDashboard },
@@ -18,22 +20,10 @@ export const NAV = [
 
 function Logo() {
   return (
-    <div className="logo">
-      <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden>
-        <defs>
-          <linearGradient id="lg" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="#f3cf7a" />
-            <stop offset="1" stopColor="#b47a1f" />
-          </linearGradient>
-        </defs>
-        <path d="M32 6l22 12.7v26.6L32 58 10 45.3V18.7z" fill="none" stroke="url(#lg)" strokeWidth="3.5" />
-        <path d="M32 20l10.4 6v12L32 44l-10.4-6V26z" fill="url(#lg)" />
-      </svg>
-      <div>
-        <strong>العويد</strong>
-        <span>المنظومة الذكية</span>
-      </div>
-    </div>
+    <Link to="/" className="logo" aria-label="العويد — الصفحة الرئيسية">
+      <BrandLogo height={44} />
+      <span className="logo-sub">المنظومة الذكية</span>
+    </Link>
   );
 }
 
@@ -66,7 +56,7 @@ export default function Layout() {
             <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <Icon size={18} aria-hidden />
               <span>{label}</span>
-              {to === '/reports' && unread > 0 && <span className="nav-count" aria-label={`${unread} تنبيهات غير مقروءة`}>{unread}</span>}
+              {to === '/reports' && unread > 0 && <span className="nav-count" aria-label={`${unread} تنبيهات غير مقروءة`}>{formatNumber(unread)}</span>}
             </NavLink>
           ))}
         </nav>
@@ -93,6 +83,9 @@ export default function Layout() {
           <button className="icon-btn only-mobile" onClick={() => setOpen(true)} aria-label="فتح القائمة" aria-expanded={open}>
             <Menu size={20} />
           </button>
+          <Link to="/" className="topbar-logo only-mobile-flex" aria-label="العويد — الصفحة الرئيسية">
+            <BrandLogo height={30} />
+          </Link>
           <div className="topbar-title">
             <span className="muted small">منظومة العويد الذكية</span>
             <strong>{current?.label}</strong>

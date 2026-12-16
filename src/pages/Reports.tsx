@@ -6,7 +6,7 @@ import type { Severity } from '@/data/types';
 import { Badge, Card, Kpi, PageHeader, Segmented, SeverityBadge, EmptyState } from '@/components/ui';
 import { copyCsv, downloadCsv } from '@/lib/csv';
 import { IS_PREVIEW } from '@/router';
-import { formatDate, formatTime, monthLabel } from '@/lib/format';
+import { formatDate, formatNumber, formatTime, monthLabel } from '@/lib/format';
 import { moduleLabel, severityLabel } from '@/lib/labels';
 import { roas, stockStatus } from '@/lib/metrics';
 
@@ -32,10 +32,10 @@ export default function Reports() {
       <PageHeader title="التقارير والتنبيهات الإدارية" subtitle="مركز التنبيهات والتقارير الدورية التي يعدّها الوكلاء." />
 
       <div className="kpi-grid">
-        <Kpi label="تنبيهات غير مقروءة" value={String(unread)} />
-        <Kpi label="حرجة" value={String(bySev('critical'))} />
-        <Kpi label="مرتفعة" value={String(bySev('serious'))} />
-        <Kpi label="تقارير متاحة" value={String(reports.length)} />
+        <Kpi label="تنبيهات غير مقروءة" value={formatNumber(unread)} />
+        <Kpi label="حرجة" value={formatNumber(bySev('critical'))} />
+        <Kpi label="مرتفعة" value={formatNumber(bySev('serious'))} />
+        <Kpi label="تقارير متاحة" value={formatNumber(reports.length)} />
       </div>
 
       <div className="grid g-2-1">
@@ -53,7 +53,7 @@ export default function Reports() {
             onChange={setFilter}
             options={[
               { value: 'all', label: 'الكل' },
-              { value: 'unread', label: `غير مقروء (${unread})` },
+              { value: 'unread', label: `غير مقروء (${formatNumber(unread)})` },
               ...(['critical', 'serious', 'warning', 'info'] as const).map((s) => ({ value: s, label: severityLabel[s] })),
             ]}
           />
@@ -81,11 +81,11 @@ export default function Reports() {
           <ul className="report-list">
             {reports.map((r) => (
               <li key={r.id}>
-                <FileText size={20} aria-hidden className="gold" />
+                <FileText size={20} aria-hidden className="brand-ink" />
                 <div className="grow">
                   <div className="row-between">
                     <strong>{r.title}</strong>
-                    <Badge tone="gold" icon={false}>{typeLabel[r.type]}</Badge>
+                    <Badge tone="brand" icon={false}>{typeLabel[r.type]}</Badge>
                   </div>
                   <p className="muted small">{r.period} · {r.generatedBy}</p>
                   <p className="small">{r.summary}</p>

@@ -2,8 +2,11 @@
 import { useState, type ReactNode } from 'react';
 import { ChartColumn, Table } from 'lucide-react';
 
-/** لوحة فئوية مُتحقق منها لتمييز عمى الألوان على السطح الداكن (#1c1813) */
-export const SERIES = ['#c8902c', '#00a888', '#9887ef', '#e24d8b', '#338ced'] as const;
+/**
+ * لوحة فئوية مُتحقق منها (تمييز عمى الألوان + التباين) على السطح الأبيض.
+ * الأول: أخضر مائي من عائلة لون شعار العويد (#24504F) بتشبّع كافٍ للرسوم، الثاني: كهرماني العسل.
+ */
+export const SERIES = ['#008a7c', '#c47d00', '#6a4ce2', '#e24d8b', '#257de0'] as const;
 
 export const axisProps = {
   tick: { fill: 'var(--text-3)', fontSize: 12, fontFamily: 'inherit' },
@@ -14,7 +17,7 @@ export const axisProps = {
 export const gridProps = { stroke: 'var(--line)', strokeDasharray: '0', vertical: false } as const;
 
 export const tooltipProps = {
-  cursor: { fill: 'rgba(217,164,65,0.06)', stroke: 'var(--gold-2)', strokeWidth: 1 },
+  cursor: { fill: 'rgba(36,80,79,0.05)', stroke: 'var(--brand-3)', strokeWidth: 1 },
   contentStyle: {
     background: 'var(--surface-3)',
     border: '1px solid var(--line-strong)',
@@ -22,7 +25,7 @@ export const tooltipProps = {
     color: 'var(--text-1)',
     direction: 'rtl' as const,
     fontFamily: 'inherit',
-    boxShadow: '0 12px 32px rgba(0,0,0,.45)',
+    boxShadow: '0 12px 32px rgba(23,55,54,.16)',
   },
   labelStyle: { color: 'var(--text-2)', marginBottom: 4 },
   itemStyle: { color: 'var(--text-1)', padding: 0 },

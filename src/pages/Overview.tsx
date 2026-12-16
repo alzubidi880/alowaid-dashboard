@@ -3,7 +3,8 @@ import { Area, ComposedChart, CartesianGrid, Line, ResponsiveContainer, Tooltip,
 import { Bot, Megaphone, Package, Wallet, ArrowLeft, Sparkles } from 'lucide-react';
 import { useStore } from '@/context/store';
 import { monthlySales, marketSignals } from '@/data/mock';
-import { Card, Kpi, PageHeader, SeverityBadge, Badge, Progress } from '@/components/ui';
+import { Card, Kpi, SeverityBadge, Badge, Progress } from '@/components/ui';
+import BrandLogo from '@/components/BrandLogo';
 import { ChartFrame, LegendRow, SERIES, axisProps, gridProps, tooltipProps } from '@/components/charts';
 import { campaignTotals, pctChange, salesSummary, stockStatus } from '@/lib/metrics';
 import { formatCompact, formatCurrency, formatMultiplier, formatNumber, formatPercent, monthLabel, formatTime } from '@/lib/format';
@@ -27,16 +28,19 @@ export default function Overview() {
 
   return (
     <>
-      <PageHeader
-        title="مرحبًا بك في منظومة العويد الذكية"
-        subtitle="ملخص تنفيذي لأداء الشركة اليوم — جميع الأرقام تجريبية لأغراض العرض."
-      />
+      <section className="hero" aria-labelledby="hero-title">
+        <BrandLogo height={84} className="hero-logo" />
+        <div className="hero-text">
+          <h1 id="hero-title">مرحبًا بك في منظومة العويد الذكية</h1>
+          <p>ملخص تنفيذي لأداء الشركة اليوم — جميع الأرقام تجريبية لأغراض العرض.</p>
+        </div>
+      </section>
 
       <div className="kpi-grid">
         <Kpi label="إيرادات نوفمبر" value={formatCurrency(nov.revenue, true)} delta={pctChange(nov.revenue, oct.revenue)} hint="مقارنة بأكتوبر" icon={<Wallet size={18} />} />
         <Kpi label="العائد على الإنفاق (حملات نشطة)" value={formatMultiplier(mkt.roas)} hint={`${formatCurrency(mkt.spent, true)} إنفاق`} icon={<Megaphone size={18} />} />
-        <Kpi label="منتجات تحتاج إعادة طلب" value={formatNumber(stockIssues.length)} hint={`من أصل ${state.products.length} منتجات`} icon={<Package size={18} />} />
-        <Kpi label="وكلاء يعملون الآن" value={`${runningAgents} / ${state.agents.length}`} hint="وكلاء ذكاء اصطناعي (محاكاة)" icon={<Bot size={18} />} />
+        <Kpi label="منتجات تحتاج إعادة طلب" value={formatNumber(stockIssues.length)} hint={`من أصل ${formatNumber(state.products.length)} منتجات`} icon={<Package size={18} />} />
+        <Kpi label="وكلاء يعملون الآن" value={`${formatNumber(runningAgents)} من ${formatNumber(state.agents.length)}`} hint="وكلاء ذكاء اصطناعي (محاكاة)" icon={<Bot size={18} />} />
       </div>
 
       <div className="grid g-2-1">
