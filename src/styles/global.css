@@ -443,3 +443,13 @@ button, input, select { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* شاشات قصيرة الارتفاع (نوافذ صغيرة أو داخل إطار المعاينة): قائمة أكثر إحكامًا */
+@media (max-height: 760px) {
+  .sidebar { padding-block: 14px; }
+  .sidebar-head { padding-bottom: 12px; }
+  .nav-link { padding-block: 8px; }
+  .demo-note { padding: 8px 10px; }
+  .demo-note span { display: none; }
+  .sidebar-foot { gap: 8px; padding-top: 10px; }
+}
