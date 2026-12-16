@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { CheckCheck, Download, FileText, Check } from 'lucide-react';
+import { CheckCheck, Download, FileText, Check, Copy } from 'lucide-react';
 import { useStore } from '@/context/store';
 import { campaigns, monthlySales, products, reports } from '@/data/mock';
 import type { Severity } from '@/data/types';
 import { Badge, Card, Kpi, PageHeader, Segmented, SeverityBadge, EmptyState } from '@/components/ui';
-import { downloadCsv } from '@/lib/csv';
+import { copyCsv, downloadCsv } from '@/lib/csv';
+import { IS_PREVIEW } from '@/router';
 import { formatDate, formatTime, monthLabel } from '@/lib/format';
 import { moduleLabel, severityLabel } from '@/lib/labels';
 import { roas, stockStatus } from '@/lib/metrics';
@@ -12,15 +13,16 @@ import { roas, stockStatus } from '@/lib/metrics';
 type Filter = 'all' | 'unread' | Severity;
 const typeLabel = { daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري', quarterly: 'ربع سنوي' } as const;
 
-const exporters: Record<string, () => void> = {
-  'R-1': () => downloadCsv('demo-sales.csv', [['الشهر', 'الإيرادات', 'الطلبات', 'المستهدف'], ...monthlySales.map((m) => [monthLabel(m.month), m.revenue, m.orders, m.target])]),
-  'R-2': () => downloadCsv('demo-campaigns.csv', [['الحملة', 'الإنفاق', 'الإيرادات', 'العائد'], ...campaigns.map((c) => [c.name, c.spent, c.revenue, roas(c).toFixed(2)])]),
-  'R-3': () => downloadCsv('demo-inventory.csv', [['الرمز', 'المنتج', 'المخزون', 'الحالة'], ...products.map((p) => [p.sku, p.name, p.stock, stockStatus(p)])]),
+const datasets: Record<string, { file: string; rows: () => (string | number)[][] }> = {
+  'R-1': { file: 'demo-sales.csv', rows: () => [['الشهر', 'الإيرادات', 'الطلبات', 'المستهدف'], ...monthlySales.map((m) => [monthLabel(m.month), m.revenue, m.orders, m.target])] },
+  'R-2': { file: 'demo-campaigns.csv', rows: () => [['الحملة', 'الإنفاق', 'الإيرادات', 'العائد'], ...campaigns.map((c) => [c.name, c.spent, c.revenue, roas(c).toFixed(2)])] },
+  'R-3': { file: 'demo-inventory.csv', rows: () => [['الرمز', 'المنتج', 'المخزون', 'الحالة'], ...products.map((p) => [p.sku, p.name, p.stock, stockStatus(p)])] },
 };
 
 export default function Reports() {
   const { state, dispatch } = useStore();
   const [filter, setFilter] = useState<Filter>('all');
+  const [copied, setCopied] = useState<{ id: string; ok: boolean } | null>(null);
   const list = state.alerts.filter((a) => (filter === 'all' ? true : filter === 'unread' ? !a.read : a.severity === filter));
   const unread = state.alerts.filter((a) => !a.read).length;
   const bySev = (s: Severity) => state.alerts.filter((a) => a.severity === s && !a.read).length;
@@ -87,10 +89,25 @@ export default function Reports() {
                   </div>
                   <p className="muted small">{r.period} · {r.generatedBy}</p>
                   <p className="small">{r.summary}</p>
-                  {exporters[r.id] && (
-                    <button className="btn small outline" onClick={exporters[r.id]}>
-                      <Download size={14} aria-hidden /> تصدير CSV (تجريبي)
-                    </button>
+                  {datasets[r.id] && (
+                    <div className="btn-row">
+                      {!IS_PREVIEW && (
+                        <button className="btn small outline" onClick={() => downloadCsv(datasets[r.id].file, datasets[r.id].rows())}>
+                          <Download size={14} aria-hidden /> تنزيل CSV
+                        </button>
+                      )}
+                      <button
+                        className="btn small ghost"
+                        onClick={async () => setCopied({ id: r.id, ok: await copyCsv(datasets[r.id].rows()) })}
+                      >
+                        <Copy size={14} aria-hidden /> نسخ البيانات
+                      </button>
+                      {copied?.id === r.id && (
+                        <span className={`small ${copied.ok ? 'ok-text' : 'err-text'}`} role="status">
+                          {copied.ok ? 'تم النسخ ✓' : 'تعذّر النسخ في هذا المتصفح'}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
               </li>

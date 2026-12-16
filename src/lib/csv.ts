@@ -21,3 +21,13 @@ export function downloadCsv(filename: string, rows: (string | number)[][]) {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+/** نسخ CSV إلى الحافظة — بديل للتنزيل في بيئات المعاينة التي تمنع التنزيل */
+export async function copyCsv(rows: (string | number)[][]): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(toCsv(rows));
+    return true;
+  } catch {
+    return false;
+  }
+}

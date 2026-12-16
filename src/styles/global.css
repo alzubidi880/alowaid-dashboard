@@ -386,6 +386,11 @@ button, input, select { font: inherit; color: inherit; }
 .report-list .grow { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .report-list .row-between { width: 100%; }
 
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ok-text { color: #5fe077; }
+.err-text { color: #ff8b8c; }
+.modal h2 { font-size: 1.1rem; }
+
 .empty { padding: 28px; text-align: center; color: var(--text-3); }
 .empty.big { display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 80px 20px; }
 .loading { padding: 40px; text-align: center; color: var(--text-3); }

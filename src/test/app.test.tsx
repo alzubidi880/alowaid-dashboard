@@ -121,4 +121,28 @@ describe('التفاعلات', () => {
     await user.click(screen.getAllByRole('button', { name: 'عرض كجدول' })[0]);
     expect(screen.getByRole('columnheader', { name: 'المستهدف' })).toBeInTheDocument();
   });
+
+  it('إعادة ضبط البيانات عبر نافذة تأكيد داخلية', async () => {
+    const user = userEvent.setup();
+    renderAt('/reports');
+    await screen.findByRole('heading', { level: 1, name: 'التقارير والتنبيهات الإدارية' });
+    await user.click(screen.getByRole('button', { name: /تعليم الكل كمقروء/ }));
+    expect(screen.queryByLabelText(/^\d+ تنبيهات غير مقروءة$/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /إعادة ضبط البيانات/ }));
+    const dlg = screen.getByRole('alertdialog');
+    await user.click(within(dlg).getByRole('button', { name: 'إلغاء' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /إعادة ضبط البيانات/ }));
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'إعادة الضبط' }));
+    expect(screen.getByLabelText('5 تنبيهات غير مقروءة')).toBeInTheDocument();
+  });
+
+  it('نسخ بيانات تقرير', async () => {
+    const user = userEvent.setup();
+    renderAt('/reports');
+    await screen.findByRole('heading', { level: 1, name: 'التقارير والتنبيهات الإدارية' });
+    await user.click(screen.getAllByRole('button', { name: /نسخ البيانات/ })[0]);
+    expect(await screen.findByText('تم النسخ ✓')).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toContain('الشهر,الإيرادات');
+  });
 });

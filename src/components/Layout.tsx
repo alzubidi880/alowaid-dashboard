@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
 import { Bell, Bot, Clapperboard, FileChartColumn, LayoutDashboard, Megaphone, Menu, Package, Radar, RotateCcw, TrendingUp, X, FlaskConical } from 'lucide-react';
 import { useStore } from '@/context/store';
 import { DEMO_LABEL } from '@/data/mock';
+import { ConfirmDialog } from '@/components/ui';
 
 export const NAV = [
   { to: '/', label: 'نظرة عامة', icon: LayoutDashboard },
@@ -38,6 +39,7 @@ function Logo() {
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const { state, dispatch } = useStore();
   const location = useLocation();
   const unread = state.alerts.filter((a) => !a.read).length;
@@ -61,7 +63,7 @@ export default function Layout() {
         </div>
         <nav>
           {NAV.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <Icon size={18} aria-hidden />
               <span>{label}</span>
               {to === '/reports' && unread > 0 && <span className="nav-count" aria-label={`${unread} تنبيهات غير مقروءة`}>{unread}</span>}
@@ -78,9 +80,7 @@ export default function Layout() {
           </div>
           <button
             className="btn ghost small full"
-            onClick={() => {
-              if (confirm('إعادة جميع البيانات التجريبية إلى حالتها الأصلية؟')) dispatch({ type: 'reset' });
-            }}
+            onClick={() => setConfirmReset(true)}
           >
             <RotateCcw size={14} aria-hidden /> إعادة ضبط البيانات
           </button>
@@ -99,7 +99,7 @@ export default function Layout() {
           </div>
           <div className="topbar-end">
             <span className="demo-pill" title="جميع الأرقام والأسماء وهمية">{DEMO_LABEL}</span>
-            <Link to="/reports" className="icon-btn bell" aria-label={`التنبيهات (${unread} غير مقروءة)`}>
+            <Link to="/reports" onClick={() => setOpen(false)} className="icon-btn bell" aria-label={`التنبيهات (${unread} غير مقروءة)`}>
               <Bell size={18} />
               {unread > 0 && <span className="dot" />}
             </Link>
@@ -109,6 +109,18 @@ export default function Layout() {
         <main id="main" className="content" tabIndex={-1}>
           <Outlet />
         </main>
+        {confirmReset && (
+          <ConfirmDialog
+            title="إعادة ضبط البيانات"
+            message="ستعود جميع البيانات التجريبية إلى حالتها الأصلية وتُلغى التعديلات التي أجريتها في هذا المتصفح."
+            confirmLabel="إعادة الضبط"
+            onConfirm={() => {
+              dispatch({ type: 'reset' });
+              setConfirmReset(false);
+            }}
+            onCancel={() => setConfirmReset(false)}
+          />
+        )}
       </div>
     </div>
   );

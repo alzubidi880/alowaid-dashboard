@@ -3,10 +3,16 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // وضع المعاينة يستخدم مسارات نسبية ليعمل من أي رابط استضافة
+  base: mode === 'artifact' ? './' : '/',
   plugins: [react()],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: [
+      // وضع المعاينة: الخطوط من Google Fonts بدل الملفات المحلية
+      ...(mode === 'artifact' ? [{ find: '@/fonts', replacement: fileURLToPath(new URL('./src/fonts.preview.ts', import.meta.url)) }] : []),
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+    ],
   },
   build: {
     rollupOptions: {
@@ -24,4 +30,4 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     css: false,
   },
-});
+}));

@@ -108,3 +108,19 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 export function EmptyState({ children }: { children: ReactNode }) {
   return <div className="empty">{children}</div>;
 }
+
+/** نافذة تأكيد داخل التطبيق (بديل confirm الذي تمنعه بعض بيئات العرض) */
+export function ConfirmDialog({ title, message, confirmLabel = 'تأكيد', onConfirm, onCancel }: { title: string; message: string; confirmLabel?: string; onConfirm: () => void; onCancel: () => void }) {
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onCancel} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+      <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="cd-title" aria-describedby="cd-msg" onClick={(e) => e.stopPropagation()}>
+        <h2 id="cd-title">{title}</h2>
+        <p id="cd-msg" className="muted">{message}</p>
+        <div className="form-actions">
+          <button type="button" className="btn ghost" onClick={onCancel} autoFocus>إلغاء</button>
+          <button type="button" className="btn primary" onClick={onConfirm}>{confirmLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
