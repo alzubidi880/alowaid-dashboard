@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>زيّاض · فريق زيد وفيّاض</title>
+<title>زيد وفيّاض الإبداعي</title>
 <meta name="claude:search" content="منصة مشتركة لمتابعة فيديوهات المحتوى بين فريقين: كل فيديو بمرحلته من الفكرة إلى الإنجاز، رابطه، وحالة نشره على إنستغرام وتيك توك وسناب شات ويوتيوب. لوحة متابعة إنتاج ونشر عربية باللون الأخضر الداكن مع فلاتر وبحث وتقرير قابل للنسخ. تشبه لوحة كانبان أو متتبع محتوى.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
@@ -152,12 +152,12 @@ main{padding:20px 0 60px}
   <div class="wrap">
     <div class="top">
       <span class="logo" role="img" aria-label="العويد"></span>
-      <span class="fay">فريق زيد وفيّاض الإبداعي</span>
+      <span class="fay">منصة المحتوى</span>
       <span class="who" id="who"><span class="dot off" id="dot"></span><span id="whoT">جارٍ الاتصال…</span></span>
     </div>
     <div class="hero">
       <div>
-        <h1>زيّاض</h1>
+        <h1>زيد وفيّاض الإبداعي</h1>
         <p class="sub">منصة زيد وفيّاض لمحتوى العويد: كل فيديو من الفكرة حتى النشر، برابطه وحالته على كل منصة.</p>
       </div>
       <div class="stats" id="stats">
@@ -379,7 +379,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('cov').hidden){$('cov'
 
 /* التقرير */
 $('copyBtn').addEventListener('click',async()=>{
-  const L=[`تقرير زيّاض · فريق زيد وفيّاض · ${new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}`,
+  const L=[`تقرير زيد وفيّاض الإبداعي · ${new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}`,
     `الكل ${num(items.length)} · قيد العمل ${num(items.filter(v=>v.stage!=='done').length)} · منجز ${num(items.filter(v=>v.stage==='done').length)} · منشور ${num(items.filter(isPosted).length)}`,''];
   for(const s of [...STAGES].reverse()){
     const g=items.filter(v=>v.stage===s.k);if(!g.length)continue;
@@ -400,7 +400,7 @@ render();
   const timer=setTimeout(()=>{if(!loaded)note('تعذّر الوصول للبيانات حتى الآن. تأكد من الاتصال وأنك مسجّل الدخول.')},10000);
   try{user=await window.claude?.use?.('user')}catch(e){user=null}
   try{db=await window.claude?.use?.('db')}catch(e){db=null}
-  if(!db){clearTimeout(timer);loaded=true;canWrite=false;render();note('افتح زيّاض من claude.ai وأنت مسجّل الدخول لتظهر البيانات المشتركة.');$('whoT').textContent='غير متصل';return}
+  if(!db){clearTimeout(timer);loaded=true;canWrite=false;render();note('افتح المنصة من claude.ai وأنت مسجّل الدخول لتظهر البيانات المشتركة.');$('whoT').textContent='غير متصل';return}
   try{me=await user?.id()||''}catch(e){me=''}
   try{const c=await user?.can?.('data.write');if(c===false)canWrite=false}catch(e){}
   try{const m=await user?.me?.();$('whoT').textContent=m&&m.name?`أهلًا ${m.name}`:'متصل'}catch(e){$('whoT').textContent='متصل'}
